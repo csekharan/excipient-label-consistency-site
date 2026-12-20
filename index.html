@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Inactive ingredient consistency in FDA and DailyMed labels</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--link:#0969da;--code:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--link:#4493f8;--code:#151b23}}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 16px 64px;max-width:1012px;background:var(--bg);color:var(--fg);
+ font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:24px 0 16px;line-height:1.25;font-weight:600}
+h1{font-size:2em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h3{font-size:1.25em}
+p,ul,ol,table,pre{margin:0 0 16px}
+ul,ol{padding-left:2em}
+li{margin:.25em 0}
+code{background:var(--code);border-radius:6px;padding:.2em .4em;font-size:85%;
+ font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+pre{background:var(--code);border-radius:6px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:100%}
+table{border-collapse:collapse;display:block;width:max-content;max-width:100%;overflow:auto}
+th,td{border:1px solid var(--line);padding:6px 13px}
+tr:nth-child(2n) td{background:var(--code)}
+blockquote{margin:0 0 16px;padding:0 1em;border-left:.25em solid var(--line);color:var(--muted)}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<h1 dir="auto">Inactive ingredient consistency in FDA and DailyMed labels</h1>
+<p dir="auto">A reproducible audit and excipient inventory for <strong>590 selected formulations</strong> from the <strong>2024 ClinCalc Top 300</strong>. For each sampled formulation and Structured Product Labeling (SPL) document version, the inventory combines the inactive ingredients reported in <strong>Description</strong> and <strong>Ingredients and Appearance</strong>. It preserves the source wording, conditional wording, ingredient codes and amounts where captured, and links to the label evidence. <a href="https://clincalc.com/DrugStats/Top300Drugs.aspx" rel="nofollow">ClinCalc DrugStats</a></p>
+<h2 dir="auto">Where to find the union dataset</h2>
+<p dir="auto"><strong>Open or download <a href="data/excipient_union.csv">data/excipient_union.csv</a>.</strong> Each row is one excipient identity for one selected formulation and SPL version. Inspect <code class="notranslate">reported_in</code> for Description only, Ingredients and Appearance only, or Both sections. An ingredient reported in both sections appears once, with each section's wording preserved. The same ingredient in another formulation has its own row.</p>
+<p dir="auto">Use <a href="data/formulations.csv">formulations.csv</a> to look up the sampled package NDC and label. Use <a href="data/ingredient_observations.csv">ingredient_observations.csv</a> to trace a union row to the individual entries and any amounts captured from either section.</p>
+<h2 dir="auto">Results</h2>
+<p dir="auto">The coverage figures show which ClinCalc ranks the available NDCs allowed us to sample. The ingredient counts show how much information comes from each section and how much would be missed if we used only one.</p>
+<p dir="auto">The November 15, 2026 snapshot preserves the original draw. All 300 ranks appear in the coverage table, and 296 ranks have at least one selected NDC. There are 294 ranks with two selections, two with one, and four with none. The sample includes 568 prescription and 22 OTC formulations. This study sampled products within each drug rank. Its rates describe the sampled formulations and are unweighted by prescription volume. <a href="data/rank_coverage.csv">Rank coverage</a></p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Where the ingredient was reported</th>
+<th align="right">Formulation–ingredient rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both sections</td>
+<td align="right">2,911</td>
+</tr>
+<tr>
+<td>Description only</td>
+<td align="right">1,664</td>
+</tr>
+<tr>
+<td>Ingredients and Appearance only</td>
+<td align="right">1,973</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>6,548</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">There are 9,579 underlying ingredient observations. For 30 formulations with an absent Description section, the union retains 294 formulation–ingredient rows from Ingredients and Appearance. Two polyethylene glycol 3350 formulations yield zero rows and remain in the formulations table. For Jardiance 25 mg, NDC <code class="notranslate">0597-0153-30</code>, Description supplies all 11 rows in the union. Its structured ingredient table is empty, and the FDA-approved prescribing information and Medication Guide both list the ingredients. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565" rel="nofollow">Jardiance public SPL</a> · <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/204629s063lbl.pdf" rel="nofollow">FDA-approved Jardiance labeling</a></p>
+<h3 dir="auto">Internal mismatch and subset results</h3>
+<p dir="auto">The mismatch rate measures how often the choice of section changes the ingredient list. The subset rate answers whether Description covers everything reported in the table. A formulation is flagged when at least one ingredient or ingredient group appears in only one section. The broad audit groups related grades and forms under explicit rules. For example, two named iron oxide forms can count as a single group. The union uses the more conservative identity rule described below. Percentages exclude records without an assessable Description and exact-NDC lookups that returned no label. FDA’s four supplemental document-ID matches are included only in the last row. <a href="data/formulation_comparisons.csv">Comparison details</a> · <a href="data/mismatch_summary.csv">Summary with both matching rules</a></p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Repository lookup</th>
+<th align="right">Formulations with a broad mismatch</th>
+<th align="right">Broad mismatch rate</th>
+<th align="right">Ingredients and Appearance is a subset of Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FDA, current NDC lookup</td>
+<td align="right">309 / 556</td>
+<td align="right">55.58%</td>
+<td align="right">307 / 556 (55.22%)</td>
+</tr>
+<tr>
+<td>DailyMed, current NDC lookup</td>
+<td align="right">310 / 560</td>
+<td align="right">55.36%</td>
+<td align="right">311 / 560 (55.54%)</td>
+</tr>
+<tr>
+<td>FDA, including the four matching document-ID files</td>
+<td align="right">310 / 560</td>
+<td align="right">55.36%</td>
+<td align="right">311 / 560 (55.54%)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">The subset column includes equal sets and empty structured tables. The proper-subset counts are 60 of 556 FDA and 61 of 560 DailyMed formulations. Same-identity matching, with verified synonyms, flags 471 of 556 FDA formulations and 472 of 560 DailyMed formulations. These counts are screening results. In the original 20-label source-text check, the final extractor agreed with the checked broader outcome on 18 cases. Both originally discordant rows were corrected in that release. The saved validation file describes that baseline check. Of the 560 assessable DailyMed records, 266 have source-text review and 294 use automated extraction. The targeted checks below are part of the current release. <a href="data/extraction_validation.json">Baseline extraction validation</a></p>
+<p dir="auto"><strong>Corrections since the first audit.</strong> The original result was 341/556 FDA and 344/560 DailyMed. A source-text recheck restored the strength-specific FD&amp;C Yellow No. 6 for prednisone 20 mg <code class="notranslate">0591-5443-01</code>. FDA’s substance record confirmed that HFA 134a and norflurane share UNII <code class="notranslate">DH9E53K1Y8</code>. Applying the verified synonym fixes the two Breztri formulations and three other inhaler formulations. Those initial corrections yielded 337/556 FDA and 338/560 DailyMed before the current source-text review. <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aa0b1582-6ef3-4697-9ea6-5391e6e57853" rel="nofollow">Prednisone label</a> · <a href="https://precision.fda.gov/uniisearch/srs/unii/dh9e53k1y8" rel="nofollow">FDA substance record</a> · <a href="inputs/description_corrections.tsv">Recorded corrections</a> · <a href="inputs/verified_synonyms.tsv">Verified synonyms</a></p>
+<p dir="auto"><strong>November 2026 repository review.</strong> The review corrected the Description lists for 42 selected formulations. It used the frozen label blocks to check candidate errors such as active drugs mixed into an excipient list, labels that describe more than one strength, ingredient tables embedded in Description, and text introducing coating or ink ingredients. For example, the 1 mg glimepiride formulation <code class="notranslate">68001-584-00</code> lists red ferric oxide, while the 2 mg formulation <code class="notranslate">16571-774-01</code> lists yellow ferric oxide and FD&amp;C Blue No. 2. The two Trulicity strengths also had different stated polysorbate 80 amounts. The corrections include their case IDs, cited blocks, and reasons. The review verified that the frozen evidence could be re-extracted from the archived XML. It reviewed selected narrative cases and did not independently interpret every Description section. <a href="inputs/description_rechecks.tsv">Source-text corrections</a></p>
+<h2 dir="auto">Dataset files</h2>
+<p dir="auto">Use these files to move from the summary counts to the exact formulation, individual ingredient entries, and corresponding label version.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>File</th>
+<th>Unit of observation</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="data/excipient_union.csv">excipient_union.csv</a></td>
+<td>Formulation × matched ingredient identity</td>
+<td>Preferred display name, reported names from each section, where listed, conditional wording, any Description amounts, linkage to evidence</td>
+</tr>
+<tr>
+<td><a href="data/ingredient_observations.csv">ingredient_observations.csv</a></td>
+<td>One captured ingredient entry</td>
+<td>Reported name, original source section, XML UNII and quantity fields when available, Description wording and list-level block references, component and its NDC where available</td>
+</tr>
+<tr>
+<td><a href="data/formulations.csv">formulations.csv</a></td>
+<td>One sampled package NDC × SPL evidence case</td>
+<td>Drug, strength, dosage form, product and package NDC, SHA-256, version, coverage status, links to the matching XML version where available, and ingredient counts</td>
+</tr>
+<tr>
+<td><a href="data/rank_coverage.csv">rank_coverage.csv</a></td>
+<td>One ClinCalc rank</td>
+<td>All 300 ranks, selection counts and package NDCs, including ranks with no selection</td>
+</tr>
+<tr>
+<td><a href="data/formulation_comparisons.csv">formulation_comparisons.csv</a></td>
+<td>One source lookup × sampled package NDC</td>
+<td>Lists and counts of names missing in either direction, equality and subset flags, and four separately labeled FDA document-ID matches</td>
+</tr>
+<tr>
+<td><a href="data/mismatch_summary.csv">mismatch_summary.csv</a></td>
+<td>One lookup method × comparison metric</td>
+<td>Counts, denominators, and rates for current FDA, DailyMed, and FDA with verified document-ID matches</td>
+</tr>
+<tr>
+<td><a href="data/reconciliation.csv">reconciliation.csv</a></td>
+<td>One sampled package NDC</td>
+<td>FDA and DailyMed versions, content hashes, and supplemental FDA lookup outcomes</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Join the ingredient files to <code class="notranslate">formulations.csv</code> on <code class="notranslate">case_id</code>. Use <code class="notranslate">case_id</code> and <code class="notranslate">ingredient_id</code> to find all observations supporting a union row. Load NDCs, UNIIs, and document IDs as text. Each <code class="notranslate">description_list_evidence_blocks</code> value identifies blocks used for the formulation-level list. Read those blocks under the matching <code class="notranslate">case_id</code> in <code class="notranslate">inputs/evidence.json.gz</code>. A blank amount means the dataset has no amount captured for that entry. Review strengths and components before interpreting quantity or presence.</p>
+<h2 dir="auto">Method</h2>
+<p dir="auto">The sampling rules identify which products the results describe. The extraction and ingredient-matching rules let readers trace a reported difference to the label and check whether it applies to the sampled strength.</p>
+<ol dir="auto">
+<li>The draw uses the ClinCalc 2024 ranking and the FDA NDC Directory snapshot. The original top 50 selections were retained. For ranks 51–300, the original audit used seed <code class="notranslate">20261115</code> to select up to two distinct eligible product NDCs and one package NDC for each product. Prescription records were preferred and OTC records were used as needed. Repackages with explicit source-NDC equivalence were excluded. The manifest preserves selection decisions. <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory" rel="nofollow">FDA NDC Directory</a></li>
+<li>The extraction uses the Description section and the product’s coded inactive ingredients from the same SPL. It uses the selected strength, dosage form, and presentation when those can be identified. Kits use package-level sets and preserve coded component names in the observations file. Existing Description text without a named inactive ingredient is represented as a zero-name result. A missing Description is flagged separately and the available structured rows remain in the union. Drug Facts is outside this two-section study. <a href="https://www.fda.gov/media/84201/download" rel="nofollow">FDA SPL implementation guide</a></li>
+<li>Inventory matching uses explicit structured UNIIs, verified synonyms, a unique same-label normalized name, or a unique FDA terminology match. Unresolved names retain their normalized text key. Differing UNIIs remain distinct, and source-reported grades, forms, amounts, and component assignments are retained in the observations. The inventory never uses broader family grouping to merge rows. <a href="https://precision.fda.gov/uniisearch" rel="nofollow">FDA substance terminology</a> · <a href="code/build_dataset.py">Inventory implementation</a></li>
+<li>A reported ingredient can reflect conditional use or a source error. Omission by both sections is unobservable here. For example, the union preserves a named pH adjuster that <em>may</em> be added. The source rows indicate which section reported it and include any amount captured. Estimate quality depends on the Description extraction, ingredient identity resolution, and strength scoping. The comparison counts can change as records are checked against the source text. <a href="code/narrative.py">Extraction and review logic</a></li>
+</ol>
+<h2 dir="auto">Discussion</h2>
+<h3 dir="auto">Do FDA and DailyMed agree for the same NDC?</h3>
+<p dir="auto">A discrepancy could arise within the manufacturer's submitted label or because the repositories returned different documents. Checking the same package NDC and SPL version helps identify where the discrepancy originated.</p>
+<p dir="auto">All 586 pairs returned by both current lookups were byte-identical. For the other four NDCs, FDA hosted byte-identical XML retrieved by SPL document ID. With those four files included, both repositories yield the same 310 broader mismatch flags across the same 560 assessable formulations. In this snapshot, the differences are between two sections of the same SPL. FDA states that it has not verified the public SPL contents, including the data elements. The public SPL can differ from the latest FDA-approved labeling. <a href="https://www.fda.gov/science-research/bioinformatics-tools/fdalabel-full-text-search-drug-product-labeling" rel="nofollow">FDA description of public SPL data</a> · <a href="data/reconciliation.csv">Reconciliation data</a></p>
+<h3 dir="auto">Why do the two sections disagree, and how does this compare with the paper?</h3>
+<p dir="auto">The mismatch rate depends on what we count as a difference. A synonym can cause a false flag, while a dye listed only for another strength can create an error in the extracted list. A genuine difference, such as an ingredient listed in only one section, raises a separate question about what the product contains.</p>
+<p dir="auto">Kinsella et al. (2024) found inconsistencies in 39 of 100 formulations, sampling two formulations for each of 50 commonly prescribed medications. This audit retained its own original top-50 selections and extended that sample through the Top 300 ranking. A single unmatched ingredient or ingredient group flags a formulation. Matching verified synonyms, grouping some related forms in the broader comparison, and rechecking the label text each affect the screening rate. The samples and methods differ, so their rates do not establish a change over time. <a href="https://doi.org/10.1007/s00210-024-03067-x" rel="nofollow">Kinsella et al.</a> · <a href="code/normalize.py">Matching rules</a> · <a href="inputs/description_rechecks.tsv">Source-text corrections</a></p>
+<h3 dir="auto">Is Ingredients and Appearance always a subset of Description?</h3>
+<p dir="auto">If every table ingredient also appeared in Description, using Description alone would retain all the ingredients named in the table. An overall mismatch rate cannot answer this question because it combines differences in both directions.</p>
+<p dir="auto">Using the broader matching rules, the table was a subset of Description for 311 of 560 assessable DailyMed formulations (55.54%) and 307 of 556 FDA current-lookup formulations (55.22%). Those counts include equal lists and empty tables. At least one table ingredient group was unmatched in Description for 249 formulations in each current-lookup cohort. Description alone therefore loses information from the public label in some cases. <a href="data/formulation_comparisons.csv">Per-formulation lists and subset flags</a> · <a href="data/mismatch_summary.csv">Counts and denominators</a></p>
+<h3 dir="auto">Why can incomplete lists appear in public labels?</h3>
+<p dir="auto">The fact that an SPL appears in an FDA repository can give readers confidence that all of its ingredient fields were checked for completeness. The obligations for prescribing information, electronic listing, and public disclosure determine what that publication can tell us.</p>
+<p dir="auto">FDA's SPL validation guide generally permits zero coded inactive-ingredient entries, with additional requirements for OTC documents. Federal drug listing rules require manufacturers to submit each inactive ingredient name and allow ingredient-specific claims of confidentiality. Prescribing information has its own rules. An empty public table can pass a technical validation rule. The public record alone cannot establish whether a particular gap reflects the applicable rule, withheld information, or an error. The regulations and guidance do not show that the discrepancies measured here were intended. <a href="https://www.fda.gov/media/84201/download" rel="nofollow">FDA SPL validation guide, § 3.2.6</a> · <a href="https://www.law.cornell.edu/cfr/text/21/207.49" rel="nofollow">21 CFR § 207.49</a> · <a href="https://www.law.cornell.edu/cfr/text/21/207.81" rel="nofollow">21 CFR § 207.81</a></p>
+<h3 dir="auto">Which source should we use, and can the package confirm it?</h3>
+<p dir="auto">A patient or clinician checking an ingredient needs to identify the product actually dispensed. A manufacturer, strength, dosage form, or package change can lead to the wrong label or ingredient list.</p>
+<p dir="auto">For an FDA-approved prescription drug, check Description in the approved Prescribing Information for the matching manufacturer, strength, and dosage form. Section 201.57 refers to § 201.100(b)(5). That provision generally calls for inactive ingredient names for non-oral prescription drugs, subject to exceptions. The oral prescription provision has no comparable blanket requirement. The 1960 rulemaking already distinguished routes, initially singling out injections and ophthalmic use. The historical text documents the distinction and leaves the continued oral exception unexplained. An image of the exact package can verify what appears on the container or carton. For example, the Jardiance 25 mg blister-carton display panel identifies NDC <code class="notranslate">0597-0153-37</code>, the strength, and the quantity. The prescribing information lists the inactive ingredients. For OTC drugs, check the Drug Facts panel, which generally lists each inactive ingredient. <a href="https://www.law.cornell.edu/cfr/text/21/201.57" rel="nofollow">21 CFR § 201.57</a> · <a href="https://www.law.cornell.edu/cfr/text/21/201.100" rel="nofollow">21 CFR § 201.100</a> · <a href="https://www.govinfo.gov/content/pkg/FR-1960-12-09/pdf/FR-1960-12-09.pdf" rel="nofollow">1960 Federal Register</a> · <a href="https://www.fda.gov/drugs/fdas-labeling-resources-human-prescription-drugs/frequently-asked-questions-about-labeling-prescription-medicines" rel="nofollow">FDA labeling FAQ</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565" rel="nofollow">Jardiance carton images and prescribing information</a> · <a href="https://www.law.cornell.edu/cfr/text/21/201.66" rel="nofollow">OTC Drug Facts rule</a></p>
+<h3 dir="auto">Why use the union of Description and Ingredients and Appearance?</h3>
+<p dir="auto">For an excipient screen, a list drawn from one section can miss a substance that the other section names. Requiring both sections to name it would drop every one-section observation.</p>
+<p dir="auto">The union retains an ingredient when either section lists it and records its source in <code class="notranslate">reported_in</code>. The inventory contains 1,664 rows from Description alone and 1,973 rows from Ingredients and Appearance alone. Using both also preserves the wording and any available amounts for follow-up. The benefit is wider coverage of what the two sections report. A source error can still enter the union, a conditional ingredient may be absent, and an ingredient omitted by both sections remains undetectable. The union supports screening and source verification. <a href="data/excipient_union.csv">Union dataset</a> · <a href="data/ingredient_observations.csv">Individual source observations</a></p>
+<h3 dir="auto">How can a label discrepancy affect an acceptable daily intake assessment?</h3>
+<p dir="auto">The same excipient may be present in several medicines given to one patient. If the selected label section omits one of those sources, the calculated total can be too low. If it names the ingredient without specifying its quantity, that product's contribution remains unknown.</p>
+<p dir="auto">To estimate daily exposure, multiply the excipient amount per unit or per mL by the number of units or mL given each day for each product, then sum the contributions. Divide by body weight for a benchmark expressed in mg/kg/day. When an acceptable daily intake (ADI) applies, compare it with the estimated total exposure. For food additives, it refers to lifetime oral intake. A reference level for a medicine needs to fit the population, route, and duration. FDA's Inactive Ingredient Database reports maximum potency or maximum daily exposure from approved uses. It cannot supply the quantity in a specific sampled formulation. <a href="https://www.who.int/news-room/fact-sheets/detail/food-additives" rel="nofollow">WHO on ADIs</a> · <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/inactive-ingredients-approved-drug-products-search-frequently-asked-questions" rel="nofollow">FDA on maximum potency and daily exposure</a> · <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/questions-answers-regarding-enhancements-inactive-ingredient-database-iid" rel="nofollow">FDA on the scope of the Inactive Ingredient Database</a></p>
+<p dir="auto">Exposures above a reference level have been documented. Saito et al. reported that 37 of 39 newborns with quantifiable propylene glycol exposure exceeded the reference levels used in their study. The authors also reported gaps in the quantitative data available for some products. The FDA-approved Kaletra label calls for accounting for ethanol and propylene glycol from all medicines given to infants. The CDC documented neonatal deaths associated with benzyl alcohol in intravenous flush solutions. These examples concern documented exposures in other settings. This audit measures differences in label information, and it does not estimate patient exposures or injuries. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8246663/" rel="nofollow">Saito et al.</a> · <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021906s055lbl.pdf" rel="nofollow">Kaletra prescribing information</a> · <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/00001109.htm" rel="nofollow">CDC benzyl alcohol report</a></p>
+<h3 dir="auto">Why consider litigation, and has anyone sued over this?</h3>
+<p dir="auto">A disagreement within a label matters beyond data quality if it makes a clinically important exposure harder to recognize or reconstruct. The same gap can make a claim hard to prove. A case turns on facts such as what the patient received, what the relevant label disclosed, the amount of the excipient involved, and evidence linking the product or warning to the alleged injury.</p>
+<p dir="auto">There have been excipient-related cases. In <em>Flint v. Target</em> (2009), a patient alleged an allergic reaction to an unidentified inactive ingredient. The court granted summary judgment to Target based on the evidence of causation and product defect. In <em>Chwat v. SmithKline Beecham</em> (1993), an alleged inadequate warning about an inactive dye also resulted in summary judgment for the manufacturer. The published decisions cited here address suspected reactions or warnings. They do not establish liability for a patient exceeding an ADI because of a discrepancy between SPL sections. Federal enforcement of drug-listing requirements generally belongs to the United States under 21 U.S.C. § 337(a). A separate 2023 citizen petition requested FDA action on excipient-containing unapproved phenobarbital sodium products used in neonates. FDA issued an interim response in January 2024. <a href="https://law.justia.com/cases/federal/district-courts/kentucky/kywdce/3%3A2007cv00600/63316/174/" rel="nofollow">Flint opinion</a> · <a href="https://law.justia.com/cases/federal/district-courts/FSupp/818/36/1491237/" rel="nofollow">Chwat opinion</a> · <a href="https://www.law.cornell.edu/uscode/text/21/337" rel="nofollow">21 U.S.C. § 337</a> · <a href="https://downloads.regulations.gov/FDA-2023-3078-0001/attachment_1.pdf" rel="nofollow">Citizen petition</a> · <a href="https://downloads.regulations.gov/FDA-2023-3078-0076/attachment_1.pdf" rel="nofollow">FDA interim response</a></p>
+<h2 dir="auto">Reproduce the results</h2>
+<p dir="auto">Rebuilding tests whether the published tables follow from the frozen labels and review inputs. Checking the archived XML also tests whether those inputs reflect the files retrieved from each repository.</p>
+<p dir="auto">Run from the repository root with Python 3.10 or newer. The frozen evidence, product manifest, review inputs, and FDA terminology snapshot are included. The build after dependency setup runs offline.</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">python -m pip install -r code/requirements.txt
+python code/build_dataset.py
+python code/verify_dataset.py --rebuild</pre></div>
+<p dir="auto">The checks validate rank coverage, each source observation’s inclusion, regressions against selected labels, cross-repository equality, and a byte-for-byte rebuild of the generated CSV files. To verify archived XML checksums and re-extract the evidence, add <code class="notranslate">--raw-root /path/to/extracted/archive</code> to the verification command. The archive root must contain the original <code class="notranslate">data/cache</code> tree. The repository also contains the collection and extraction programs under <a href="code/"><code class="notranslate">code/</code></a>. <code class="notranslate">inputs/evidence.json.gz</code> contains the frozen Description blocks and product ingredient fields used by the build. <code class="notranslate">inputs/manifest.json.gz</code> records raw XML URLs and SHA-256 fingerprints. The reviewed records in <code class="notranslate">inputs/description_rechecks.tsv</code> amend the frozen review sheet at build time. The extraction provenance and baseline validation report describe the earlier extraction. The original full XML snapshot is available in the <a href="https://chatgpt.com/library?file_id=libfile_fde3_f-e4b49e11d5bc8191a095b05a8719b0d2_43daf00236548191827d1be31f74e44c&amp;account_id=personal" rel="nofollow">prior code and data archive</a>.</p>
+<h2 dir="auto">References</h2>
+<p dir="auto">The study and label sources provide the evidence for the audit. The regulations, clinical studies, and decisions provide context for the disclosure, exposure, and litigation questions.</p>
+<h3 dir="auto">Study and data sources</h3>
+<ul dir="auto">
+<li>Kinsella, L., Brook, J., Briest, M. <em>et al.</em> Inconsistent excipient listings in DailyMed: implications for drug safety. <em>Naunyn-Schmiedeberg's Arch Pharmacol</em> <strong>397</strong>, 6851–6854 (2024). <a href="https://doi.org/10.1007/s00210-024-03067-x" rel="nofollow">https://doi.org/10.1007/s00210-024-03067-x</a></li>
+<li>ClinCalc DrugStats. <em>The Top 300 of 2024</em>. <a href="https://clincalc.com/DrugStats/Top300Drugs.aspx" rel="nofollow">Ranking</a></li>
+<li>U.S. FDA. <em>FDA Online Label Repository</em>, <em>FDALabel</em>, and <em>National Drug Code Directory</em>. <a href="https://labels.fda.gov/" rel="nofollow">Online Label Repository</a> · <a href="https://www.fda.gov/science-research/bioinformatics-tools/fdalabel-full-text-search-drug-product-labeling" rel="nofollow">FDALabel scope and disclaimer</a> · <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory" rel="nofollow">NDC Directory</a></li>
+<li>U.S. National Library of Medicine. <em>DailyMed Web Services</em>. <a href="https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm" rel="nofollow">SPL API documentation</a></li>
+<li>U.S. FDA. <em>Unique Ingredient Identifier terminology</em>. <a href="https://precision.fda.gov/uniisearch" rel="nofollow">UNII search and downloads</a> · <a href="https://precision.fda.gov/uniisearch/srs/unii/dh9e53k1y8" rel="nofollow">Norflurane substance record</a></li>
+<li>Product labels cited in the audit. <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/204629s063lbl.pdf" rel="nofollow">Jardiance approved prescribing information and Medication Guide</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565" rel="nofollow">Jardiance SPL</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aa0b1582-6ef3-4697-9ea6-5391e6e57853" rel="nofollow">Prednisone SPL</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=715433dc-cb2b-43ea-b6df-c5b4177adc6c" rel="nofollow">Breztri SPL</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee06186f-2aa3-4990-a760-757579d8f77b" rel="nofollow">Wegovy SPL</a></li>
+</ul>
+<h3 dir="auto">Labeling and disclosure</h3>
+<ul dir="auto">
+<li>Prescribing information and container labeling. <a href="https://www.law.cornell.edu/cfr/text/21/201.57" rel="nofollow">21 CFR § 201.57(c)(12)</a> · <a href="https://www.law.cornell.edu/cfr/text/21/201.100" rel="nofollow">21 CFR § 201.100(b)(5)</a> · <a href="https://www.law.cornell.edu/cfr/text/21/201.10" rel="nofollow">21 CFR § 201.10</a> · <a href="https://www.fda.gov/drugs/fdas-labeling-resources-human-prescription-drugs/frequently-asked-questions-about-labeling-prescription-medicines" rel="nofollow">FDA prescription labeling FAQ</a></li>
+<li>Drug listing, public disclosure, and application composition information. <a href="https://www.law.cornell.edu/cfr/text/21/207.49" rel="nofollow">21 CFR § 207.49(a)(5)</a> · <a href="https://www.law.cornell.edu/cfr/text/21/207.81" rel="nofollow">21 CFR § 207.81</a> · <a href="https://www.law.cornell.edu/cfr/text/21/314.50" rel="nofollow">21 CFR § 314.50</a> · <a href="https://www.fda.gov/media/84201/download" rel="nofollow">FDA SPL validation guide, § 3.2.6</a></li>
+<li>OTC ingredient disclosure. <a href="https://www.law.cornell.edu/cfr/text/21/201.66" rel="nofollow">21 CFR § 201.66(c)(8)</a> · <a href="https://www.govinfo.gov/content/pkg/FR-1999-03-17/html/99-6296.htm" rel="nofollow">1999 Drug Facts final rule, 64 Fed. Reg. 13254</a></li>
+<li>Prescription labeling and electronic listing rulemaking. <a href="https://www.govinfo.gov/content/pkg/FR-1960-07-22/pdf/FR-1960-07-22.pdf" rel="nofollow">1960 labeling proposal, 25 Fed. Reg. 6985</a> · <a href="https://www.govinfo.gov/content/pkg/FR-1960-12-09/pdf/FR-1960-12-09.pdf" rel="nofollow">1960 final rule, 25 Fed. Reg. 12592</a> · <a href="https://www.govinfo.gov/content/pkg/FR-2006-01-24/html/06-545.htm" rel="nofollow">2006 prescribing information final rule, 71 Fed. Reg. 3922</a> · <a href="https://www.govinfo.gov/content/pkg/FR-2016-08-31/html/2016-20471.htm" rel="nofollow">2016 registration and listing final rule, 81 Fed. Reg. 60169, responses to comments 67 and 86</a></li>
+</ul>
+<h3 dir="auto">Exposure and legal proceedings</h3>
+<ul dir="auto">
+<li>Saito et al. <em>Potentially harmful excipients in neonatal medications: a multicenter nationwide observational study in Japan</em>. <em>Journal of Pharmaceutical Health Care and Sciences</em> <strong>7</strong>, 23 (2021). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8246663/" rel="nofollow">Full text</a></li>
+<li>Shehab et al. <em>Exposure to the pharmaceutical excipients benzyl alcohol and propylene glycol among critically ill neonates</em>. <em>Pediatric Critical Care Medicine</em> (2009). <a href="https://pubmed.ncbi.nlm.nih.gov/19188870/" rel="nofollow">PubMed</a></li>
+<li>CDC. <em>Neonatal Deaths Associated With Use of Benzyl Alcohol—United States</em>. <em>MMWR</em> (1982). <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/00001109.htm" rel="nofollow">Report</a></li>
+<li>WHO. <em>Food additives</em>. <a href="https://www.who.int/news-room/fact-sheets/detail/food-additives" rel="nofollow">Acceptable daily intake definition</a></li>
+<li>U.S. FDA. <em>Inactive Ingredients in Approved Drug Products Search FAQ</em> and <em>Inactive Ingredient Database Enhancements</em>. <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/inactive-ingredients-approved-drug-products-search-frequently-asked-questions" rel="nofollow">Maximum daily exposure and potency</a> · <a href="https://www.fda.gov/drugs/drug-approvals-and-databases/questions-answers-regarding-enhancements-inactive-ingredient-database-iid" rel="nofollow">Scope of the public database</a></li>
+<li>U.S. FDA. <em>Kaletra Prescribing Information</em>, §§ 2.4 and 5.2. <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021906s055lbl.pdf" rel="nofollow">Label</a></li>
+<li><em>Flint v. Target Corporation</em>, No. 3:07-cv-00600, ECF No. 174 (W.D. Ky. 2009). <a href="https://law.justia.com/cases/federal/district-courts/kentucky/kywdce/3%3A2007cv00600/63316/174/" rel="nofollow">Opinion</a></li>
+<li><em>Chwat v. SmithKline Beecham Corp.</em>, 818 F. Supp. 36 (E.D.N.Y. 1993). <a href="https://law.justia.com/cases/federal/district-courts/FSupp/818/36/1491237/" rel="nofollow">Opinion</a></li>
+<li>Federal enforcement authority. <a href="https://www.law.cornell.edu/uscode/text/21/337" rel="nofollow">21 U.S.C. § 337</a></li>
+<li>FDA docket FDA-2023-P-3078. <a href="https://downloads.regulations.gov/FDA-2023-P-3078-0001/attachment_1.pdf" rel="nofollow">2023 phenobarbital sodium citizen petition</a> · <a href="https://downloads.regulations.gov/FDA-2023-P-3078-0076/attachment_1.pdf" rel="nofollow">FDA interim response, January 19, 2024</a></li>
+</ul>
+</body>
+</html>
